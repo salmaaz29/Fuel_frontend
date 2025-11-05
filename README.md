@@ -1,59 +1,95 @@
-# FuelFrontend
+# Fuel Management Frontend - Application Angular
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.8.
+Interface utilisateur moderne pour la gestion des stations-service et prix des carburants, développée avec Angular.
 
-## Development server
+## 🛠 Technologies Utilisées
 
-To start a local development server, run:
+- **Angular 15+** - Framework frontend
+- **TypeScript** - Langage de programmation
+- **HTML5/CSS3** - Structure et style
+  
+## 🏗 Architecture du Projet
+```
+src/
+├── app/
+│ ├── components/ # Composants Angular
+│ │ ├── station-list/ # Liste des stations
+│ │ ├── station-form/ # Formulaire station
+│ │ ├── carburant-list/ # Liste des carburants
+│ │ ├── carburant-form/ # Formulaire carburant
+│ │ ├── prix-form/ # Saisie des prix
+│ │ └── prix-historique/ # Historique des prix
+│ ├── models/ # Interfaces TypeScript
+│ │ ├── station.ts
+│ │ ├── carburant.ts
+│ │ └── hist-carb.ts
+│ ├── services/ # Services HTTP
+│ │ ├── station.service.ts
+│ │ ├── carburant.service.ts
+│ │ └── prix.service.ts
+│ └── app-routing.module.ts # Routing
+```
+##  Composants
 
-```bash
+### station-list :
+Affichage et gestion de la liste des stations
+### station-form :
+Création et modification des stations
+### carburant-list :
+Gestion des types de carburants
+### carburant-form :
+Ajout et modification des carburants
+### prix-form : 
+Saisie des prix carburants par station
+### prix-historique : 
+Consultation de l'historique des prix
+
+##  Services
+
+### StationService
+Méthodes CRUD complètes pour la gestion des stations :
+- `getAll()`, `get()`
+- `create()`, `update()`, `delete()`
+
+### CarburantService
+Gestion des types de carburants :
+- `getAll()`, `get()`
+- `create()`, `update()`, `delete()`
+
+### PrixService
+Gestion des prix et historique :
+- `ajouter()` - Ajout d'un nouveau prix
+- `historique()` - Historique par station
+- `prixActuel()` - Dernier prix d'un carburant
+
+##  Installation et Démarrage
+
+### Prérequis
+- Node.js 16+
+- npm 
+- Angular CLI 15+
+
+### Installation
+
+1. **Cloner le projet**
+```
+git clone https://github.com/salmaaz29/Fuel_frontend.git
+cd Fuel_frontend
+```
+2. **Installer les dépendances**
+```
+npm install
+```
+3. **Démarrer l'application**
+```
 ng serve
 ```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+4. **Ouvrir dans le navigateur**
 ```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
+http://localhost:4200
 ```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
+5. **Configuration**
+Backend URL
+Assurez-vous que le backend est démarré sur :
 ```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+http://localhost:8080
