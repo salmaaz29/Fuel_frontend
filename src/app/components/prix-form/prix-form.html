@@ -1,0 +1,760 @@
+<!-- src/app/components/prix-form/prix-form.html -->
+<div class="form-container">
+  <!-- Header avec navigation -->
+  <div class="form-header mb-5">
+    <div class="row align-items-center">
+      <div class="col">
+        <nav class="breadcrumb-nav">
+          <a routerLink="/stations" class="breadcrumb-link">
+            <i class="bi bi-arrow-left me-2"></i>
+            Retour aux stations
+          </a>
+        </nav>
+        <div class="page-pretitle">Gestion des prix</div>
+        <h1 class="page-title">
+          <i class="bi bi-graph-up me-3"></i>
+          Nouveau Prix Journalier
+        </h1>
+        <p class="page-subtitle">
+          Ajoutez un nouveau prix pour le carburant d'une station
+        </p>
+      </div>
+      <div class="col-auto">
+        <div class="price-indicator">
+          <i class="bi bi-currency-exchange"></i>
+          <span>Prix DH</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulaire principal -->
+  <div class="row justify-content-center">
+    <div class="col-xl-10 col-lg-12">
+      <div class="premium-form-card">
+        <div class="form-card-header">
+          <div class="header-content">
+            <div class="header-icon">
+              <i class="bi bi-graph-up"></i>
+            </div>
+            <div class="header-text">
+              <h2>Détails du Prix Journalier</h2>
+              <p>Renseignez les informations du prix pour aujourd'hui</p>
+            </div>
+          </div>
+          <div class="header-badge">
+            <i class="bi bi-lightning-fill me-1"></i>
+            Instantané
+          </div>
+        </div>
+
+        <div class="form-card-body">
+          <form (ngSubmit)="ajouter()" #prixForm="ngForm" class="premium-form">
+            
+            <!-- Ligne 1: Station et Carburant -->
+            <div class="form-row">
+              <!-- Sélection Station -->
+              <div class="form-group">
+                <div class="form-label-wrapper">
+                  <label class="form-label">
+                    <i class="bi bi-building me-2"></i>
+                    Station
+                  </label>
+                  <span class="required-badge">Requis</span>
+                </div>
+                <div class="select-container" [class.invalid]="stationSelect.invalid && stationSelect.touched">
+                  <div class="select-icon">
+                    <i class="bi bi-geo-alt"></i>
+                  </div>
+                  <select 
+                    [(ngModel)]="prix.station.id" 
+                    name="stationId" 
+                    class="form-select" 
+                    required
+                    #stationSelect="ngModel"
+                  >
+                    <option [ngValue]="0" disabled>-- Sélectionner une station --</option>
+                    <option *ngFor="let s of stations" [ngValue]="s.id">
+                      {{ s.nom }} - {{ s.ville }}
+                    </option>
+                  </select>
+                  <div class="select-arrow">
+                    <i class="bi bi-chevron-down"></i>
+                  </div>
+                </div>
+                <div class="form-hint">
+                  Choisissez la station concernée
+                </div>
+                <div class="error-message" *ngIf="stationSelect.invalid && stationSelect.touched">
+                  <i class="bi bi-exclamation-circle me-1"></i>
+                  Veuillez sélectionner une station
+                </div>
+              </div>
+
+              <!-- Sélection Carburant -->
+              <div class="form-group">
+                <div class="form-label-wrapper">
+                  <label class="form-label">
+                    <i class="bi bi-droplet me-2"></i>
+                    Carburant
+                  </label>
+                  <span class="required-badge">Requis</span>
+                </div>
+                <div class="select-container" [class.invalid]="carburantSelect.invalid && carburantSelect.touched">
+                  <div class="select-icon">
+                    <i class="bi bi-fuel-pump"></i>
+                  </div>
+                  <select 
+                    [(ngModel)]="prix.carburant.id" 
+                    name="carburantId" 
+                    class="form-select" 
+                    required
+                    #carburantSelect="ngModel"
+                  >
+                    <option [ngValue]="0" disabled>-- Sélectionner un carburant --</option>
+                    <option *ngFor="let c of carburants" [ngValue]="c.id">
+                      {{ c.nom }}
+                    </option>
+                  </select>
+                  <div class="select-arrow">
+                    <i class="bi bi-chevron-down"></i>
+                  </div>
+                </div>
+                <div class="form-hint">
+                  Type de carburant
+                </div>
+                <div class="error-message" *ngIf="carburantSelect.invalid && carburantSelect.touched">
+                  <i class="bi bi-exclamation-circle me-1"></i>
+                  Veuillez sélectionner un carburant
+                </div>
+              </div>
+            </div>
+
+            <!-- Ligne 2: Prix et Date -->
+            <div class="form-row">
+              <!-- Champ Prix -->
+              <div class="form-group">
+                <div class="form-label-wrapper">
+                  <label class="form-label">
+                    <i class="bi bi-currency-exchange me-2"></i>
+                    Prix (DH)
+                  </label>
+                  <span class="required-badge">Requis</span>
+                </div>
+                <div class="input-container" [class.invalid]="prixInput.invalid && prixInput.touched">
+                  <div class="input-icon">
+                    <i class="bi bi-cash"></i>
+                  </div>
+                  <input 
+                    type="number" 
+                    step="0.01" 
+                    [(ngModel)]="prix.prix" 
+                    name="prix" 
+                    class="form-input" 
+                    placeholder="0.00"
+                    required 
+                    min="0"
+                    #prixInput="ngModel"
+                  >
+                  <div class="input-suffix">
+                    DH
+                  </div>
+                  <div class="input-actions">
+                    <i class="bi bi-check-lg valid-icon" *ngIf="prixInput.valid && prixInput.touched"></i>
+                    <i class="bi bi-exclamation-lg invalid-icon" *ngIf="prixInput.invalid && prixInput.touched"></i>
+                  </div>
+                </div>
+                <div class="form-hint">
+                  Prix en dirhams marocains
+                </div>
+                <div class="error-message" *ngIf="prixInput.invalid && prixInput.touched">
+                  <i class="bi bi-exclamation-circle me-1"></i>
+                  Veuillez entrer un prix valide
+                </div>
+              </div>
+
+              <!-- Champ Date -->
+              <div class="form-group">
+                <div class="form-label-wrapper">
+                  <label class="form-label">
+                    <i class="bi bi-calendar me-2"></i>
+                    Date
+                  </label>
+                  <span class="required-badge">Requis</span>
+                </div>
+                <div class="input-container" [class.invalid]="dateInput.invalid && dateInput.touched">
+                  <div class="input-icon">
+                    <i class="bi bi-clock"></i>
+                  </div>
+                  <input 
+                    type="date" 
+                    [(ngModel)]="prix.date" 
+                    name="date" 
+                    class="form-input" 
+                    required
+                    #dateInput="ngModel"
+                  >
+                  <div class="input-actions">
+                    <i class="bi bi-check-lg valid-icon" *ngIf="dateInput.valid && dateInput.touched"></i>
+                    <i class="bi bi-exclamation-lg invalid-icon" *ngIf="dateInput.invalid && dateInput.touched"></i>
+                  </div>
+                </div>
+                <div class="form-hint">
+                  Date d'application du prix
+                </div>
+                <div class="error-message" *ngIf="dateInput.invalid && dateInput.touched">
+                  <i class="bi bi-exclamation-circle me-1"></i>
+                  Veuillez sélectionner une date valide
+                </div>
+              </div>
+            </div>
+
+            <!-- Aperçu du prix -->
+            <div class="preview-section" *ngIf="prix.station.id && prix.carburant.id && prix.prix">
+              <h4 class="preview-title">
+                <i class="bi bi-eye me-2"></i>
+                Aperçu du Prix
+              </h4>
+              <div class="price-preview">
+                <div class="price-card">
+                  <div class="price-header">
+                    <div class="price-station">
+                      <i class="bi bi-building"></i>
+                      <span>{{ getStationName(prix.station.id) }}</span>
+                    </div>
+                    <div class="price-amount">
+                      {{ prix.prix | number:'1.2-2' }} DH
+                    </div>
+                  </div>
+                  <div class="price-details">
+                    <div class="price-fuel">
+                      <i class="bi bi-droplet"></i>
+                      {{ getCarburantName(prix.carburant.id) }}
+                    </div>
+                    <div class="price-date">
+                      <i class="bi bi-calendar"></i>
+                      {{ prix.date | date:'dd/MM/yyyy' }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+                    <!-- Actions du formulaire -->
+                    <div class="form-actions">
+                    <button 
+                        type="submit" 
+                        class="btn-submit" 
+                        [disabled]="!prixForm.valid"
+                    >
+                        <i class="bi bi-check-lg me-2"></i>
+                        Enregistrer le Prix
+                    </button>
+                    
+                    <a routerLink="/stations" class="btn-cancel">
+                        <i class="bi bi-x-lg me-2"></i>
+                        Annuler
+                    </a>
+                    </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+/* Container principal */
+.form-container {
+  padding: 2rem 0;
+  min-height: 100vh;
+}
+
+/* Header du formulaire */
+.form-header {
+  padding: 2rem 0 1rem;
+}
+
+.breadcrumb-nav {
+  margin-bottom: 1rem;
+}
+
+.breadcrumb-link {
+  display: inline-flex;
+  align-items: center;
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.breadcrumb-link:hover {
+  color: #7877c6;
+  background: rgba(120, 119, 198, 0.1);
+  transform: translateX(-5px);
+}
+
+.price-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 193, 7, 0.2);
+  color: #ffc107;
+  padding: 0.75rem 1.5rem;
+  border-radius: 12px;
+  font-weight: 700;
+  border: 1px solid rgba(255, 193, 7, 0.3);
+}
+
+.price-indicator i {
+  font-size: 1.2rem;
+}
+
+/* Carte du formulaire */
+.premium-form-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  box-shadow: 
+    0 25px 80px rgba(0, 0, 0, 0.4),
+    0 0 100px rgba(120, 119, 198, 0.1);
+  transition: all 0.4s ease;
+}
+
+.premium-form-card:hover {
+  border-color: rgba(120, 119, 198, 0.3);
+  box-shadow: 
+    0 30px 100px rgba(0, 0, 0, 0.5),
+    0 0 120px rgba(120, 119, 198, 0.2);
+}
+
+/* En-tête de la carte */
+.form-card-header {
+  padding: 2.5rem 2.5rem 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.02);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex: 1;
+}
+
+.header-icon {
+  width: 70px;
+  height: 70px;
+  background: linear-gradient(135deg, #7877c6, #ff77c6);
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: white;
+  box-shadow: 0 12px 40px rgba(120, 119, 198, 0.5);
+}
+
+.header-text h2 {
+  color: white;
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+}
+
+.header-text p {
+  color: rgba(255, 255, 255, 0.6);
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.header-badge {
+  background: rgba(255, 193, 7, 0.2);
+  color: #ffc107;
+  padding: 0.75rem 1.5rem;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border: 1px solid rgba(255, 193, 7, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+}
+
+/* Corps du formulaire */
+.form-card-body {
+  padding: 2.5rem;
+}
+
+.premium-form {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+/* Lignes du formulaire */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+/* Groupes de formulaire */
+.form-group {
+  position: relative;
+}
+
+.form-label-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.form-label {
+  color: white;
+  font-weight: 600;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+}
+
+.required-badge {
+  background: rgba(220, 53, 69, 0.2);
+  color: #dc3545;
+  padding: 0.25rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* Conteneurs d'input et select */
+.input-container, .select-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.input-container:focus-within, .select-container:focus-within {
+  border-color: rgba(120, 119, 198, 0.5);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 30px rgba(120, 119, 198, 0.3);
+}
+
+.input-container.invalid, .select-container.invalid {
+  border-color: rgba(220, 53, 69, 0.5);
+  background: rgba(220, 53, 69, 0.05);
+}
+
+.input-icon, .select-icon {
+  padding: 0 1.25rem;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+}
+
+/* Inputs */
+.form-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 1.25rem 1.25rem 1.25rem 0;
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 500;
+  outline: none;
+  width: 100%;
+}
+
+.form-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.input-suffix {
+  padding: 0 1.25rem;
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+/* Selects */
+.form-select {
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 1.25rem 1.25rem 1.25rem 0;
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 500;
+  outline: none;
+  width: 100%;
+  cursor: pointer;
+  appearance: none;
+}
+
+.form-select option {
+  background: #1a1a2e;
+  color: white;
+  padding: 1rem;
+}
+
+.select-arrow {
+  padding: 0 1.25rem;
+  color: rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+}
+
+.input-actions {
+  padding: 0 1.25rem;
+  display: flex;
+  align-items: center;
+}
+
+.valid-icon {
+  color: #28a745;
+  font-size: 1.1rem;
+  animation: bounceIn 0.5s ease;
+}
+
+.invalid-icon {
+  color: #dc3545;
+  font-size: 1.1rem;
+  animation: shake 0.5s ease;
+}
+
+@keyframes bounceIn {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* Indications et erreurs */
+.form-hint {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+.error-message {
+  color: #dc3545;
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Section d'aperçu */
+.preview-section {
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 16px;
+  padding: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.preview-title {
+  color: white;
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.price-preview {
+  display: flex;
+  justify-content: center;
+}
+
+.price-card {
+  background: linear-gradient(135deg, rgba(120, 119, 198, 0.1), rgba(255, 119, 198, 0.1));
+  border-radius: 16px;
+  padding: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  min-width: 300px;
+  text-align: center;
+}
+
+.price-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.price-station {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 600;
+}
+
+.price-amount {
+  font-size: 1.8rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #48bb78, #38a169);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.price-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.price-fuel, .price-date {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgba(255, 255, 255, 0.7);
+  justify-content: center;
+}
+
+/* Actions du formulaire */
+.form-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  align-items: center;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-submit {
+  background: linear-gradient(135deg, #48bb78, #38a169);
+  background-size: 200% auto;
+  color: white;
+  border: none;
+  border-radius: 14px;
+  padding: 1.25rem 3rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(72, 187, 120, 0.4);
+}
+
+.btn-submit:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 
+    0 15px 50px rgba(72, 187, 120, 0.6),
+    0 0 80px rgba(72, 187, 120, 0.3);
+  background-position: right center;
+}
+
+.btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-submit.loading {
+  pointer-events: none;
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.btn-cancel {
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 1.25rem 2rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  transition: all 0.3s ease;
+}
+
+.btn-cancel:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .form-card-header {
+    flex-direction: column;
+    gap: 1rem;
+    text-align: center;
+  }
+  
+  .header-content {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+  }
+  
+  .btn-submit, .btn-cancel {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .price-header {
+    flex-direction: column;
+    gap: 1rem;
+    text-align: center;
+  }
+}
+</style>

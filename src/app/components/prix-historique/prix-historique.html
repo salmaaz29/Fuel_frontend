@@ -1,0 +1,750 @@
+<!-- src/app/components/prix-historique/prix-historique.component.html -->
+<div class="historique-container">
+  <!-- Header avec navigation -->
+  <div class="page-header mb-5">
+    <div class="row align-items-center">
+      <div class="col">
+        <nav class="breadcrumb-nav">
+          <a routerLink="/stations" class="breadcrumb-link">
+            <i class="bi bi-arrow-left me-2"></i>
+            Retour aux stations
+          </a>
+        </nav>
+        <div class="page-pretitle">Historique des prix</div>
+        <h1 class="page-title">
+          <i class="bi bi-clock-history me-3"></i>
+          Historique des Prix
+        </h1>
+        <p class="page-subtitle">
+          Consultez l'évolution des prix pour {{ station?.nom }}
+        </p>
+      </div>
+      <div class="col-auto">
+        <div class="station-badge">
+          <i class="bi bi-building me-2"></i>
+          {{ station?.ville }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Carte du prix actuel -->
+  <div class="row mb-5">
+    <div class="col-xl-8">
+      <div class="current-price-card" *ngIf="prixActuel">
+        <div class="price-card-header">
+          <div class="price-indicator">
+            <i class="bi bi-graph-up-arrow"></i>
+            <span>Prix Actuel</span>
+          </div>
+          <div class="price-badge live">
+            <i class="bi bi-circle-fill"></i>
+            En direct
+          </div>
+        </div>
+        <div class="price-card-body">
+          <div class="price-display">
+            <div class="price-amount">
+              {{ prixActuel.prix }} <span class="currency">DH</span>
+            </div>
+            <div class="price-details">
+              <div class="fuel-type">
+                <i class="bi bi-droplet"></i>
+                {{ prixActuel.carburant.nom }}
+              </div>
+              <div class="update-date">
+                <i class="bi bi-calendar"></i>
+                Mis à jour le {{ prixActuel.date }}
+              </div>
+            </div>
+          </div>
+          <div class="price-trend">
+            <div class="trend-indicator positive">
+              <i class="bi bi-arrow-up"></i>
+              <span>Stable</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statistiques rapides -->
+    <div class="col-xl-4">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="bi bi-calendar-week"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-number">{{ historique?.length || 0 }}</div>
+            <div class="stat-label">Enregistrements</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon variation">
+            <i class="bi bi-arrow-left-right"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-number">{{ getVariationCount() }}</div>
+            <div class="stat-label">Variations</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Historique complet -->
+  <div class="premium-card">
+    <div class="card-header">
+      <div class="row align-items-center">
+        <div class="col">
+          <h3 class="card-title">
+            <i class="bi bi-list-ul me-2"></i>
+            Historique Complet
+          </h3>
+        </div>
+        <div class="col-auto">
+          <div class="table-actions">
+            <span class="table-count">{{ historique?.length || 0 }} prix enregistrés</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card-body">
+      <div class="table-container" *ngIf="historique && historique.length > 0">
+        <table class="premium-table">
+          <thead>
+            <tr>
+              <th class="history-date">
+                <span>Date</span>
+              </th>
+              <th class="history-price">
+                <span>Prix</span>
+              </th>
+              <th class="history-fuel">
+                <span>Carburant</span>
+              </th>
+              <th class="history-trend">
+                <span>Évolution</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let h of historique; let i = index" 
+                class="history-row" 
+                [class.current]="i === 0"
+                [attr.data-index]="i">
+              <td class="history-date">
+                <div class="date-display">
+                  <div class="date-day">{{ getDay(h.date) }}</div>
+                  <div class="date-full">{{ h.date }}</div>
+                </div>
+              </td>
+              <td class="history-price">
+                <div class="price-value">
+                  <span class="price-amount">{{ h.prix }}</span>
+                  <span class="price-currency">DH</span>
+                </div>
+              </td>
+              <td class="history-fuel">
+                <div class="fuel-info">
+                  <div class="fuel-icon">
+                    <i class="bi bi-droplet"></i>
+                  </div>
+                  <span class="fuel-name">{{ h.carburant.nom }}</span>
+                </div>
+              </td>
+              <td class="history-trend">
+                <div class="trend-indicator" [class.positive]="isPositiveTrend(h, i)" [class.negative]="!isPositiveTrend(h, i)">
+                  <i class="bi" [class.bi-arrow-up]="isPositiveTrend(h, i)" [class.bi-arrow-down]="!isPositiveTrend(h, i)"></i>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- État vide -->
+  <div *ngIf="!historique || historique.length === 0" class="empty-state">
+    <div class="empty-content">
+      <div class="empty-icon">
+        <i class="bi bi-graph-up"></i>
+      </div>
+      <h3 class="empty-title">Aucun historique de prix</h3>
+      <p class="empty-description">
+        Aucun prix n'a été enregistré pour cette station pour le moment.
+      </p>
+      <a routerLink="/prix" class="btn btn-premium">
+        <i class="bi bi-plus-circle me-2"></i>
+        Ajouter le premier prix
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+/* Container principal */
+.historique-container {
+  padding: 2rem 0;
+  min-height: 100vh;
+}
+
+/* Header */
+.page-header {
+  padding: 2rem 0 1rem;
+}
+
+.breadcrumb-nav {
+  margin-bottom: 1rem;
+}
+
+.breadcrumb-link {
+  display: inline-flex;
+  align-items: center;
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.breadcrumb-link:hover {
+  color: #7877c6;
+  background: rgba(120, 119, 198, 0.1);
+  transform: translateX(-5px);
+}
+
+.station-badge {
+  background: rgba(120, 119, 198, 0.2);
+  color: #7877c6;
+  padding: 0.75rem 1.5rem;
+  border-radius: 12px;
+  font-weight: 700;
+  border: 1px solid rgba(120, 119, 198, 0.3);
+  display: flex;
+  align-items: center;
+}
+
+/* Carte du prix actuel */
+.current-price-card {
+  background: linear-gradient(135deg, rgba(72, 187, 120, 0.1), rgba(56, 161, 105, 0.2));
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  border: 1px solid rgba(72, 187, 120, 0.3);
+  padding: 2.5rem;
+  box-shadow: 0 20px 60px rgba(72, 187, 120, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.current-price-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  opacity: 0.5;
+}
+
+.price-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.price-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: white;
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+.price-indicator i {
+  font-size: 1.5rem;
+  color: #48bb78;
+}
+
+.price-badge {
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.price-badge.live {
+  background: rgba(220, 53, 69, 0.2);
+  color: #dc3545;
+  border: 1px solid rgba(220, 53, 69, 0.3);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.price-card-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.price-display {
+  flex: 1;
+}
+
+.price-amount {
+  font-size: 3.5rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #48bb78, #38a169);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+  margin-bottom: 1rem;
+}
+
+.currency {
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.price-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.fuel-type, .update-date {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 600;
+}
+
+.fuel-type i {
+  color: #48bb78;
+}
+
+.update-date i {
+  color: #7877c6;
+}
+
+.price-trend .trend-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.trend-indicator.positive {
+  background: rgba(72, 187, 120, 0.2);
+  color: #48bb78;
+  border: 1px solid rgba(72, 187, 120, 0.3);
+}
+
+/* Grille de statistiques */
+.stats-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+}
+
+.stat-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: all 0.3s ease;
+  flex: 1;
+}
+
+.stat-card:hover {
+  border-color: rgba(120, 119, 198, 0.3);
+  transform: translateY(-2px);
+}
+
+.stat-icon {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #7877c6, #ff77c6);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: white;
+}
+
+.stat-icon.variation {
+  background: linear-gradient(135deg, #48bb78, #38a169);
+}
+
+.stat-content {
+  flex: 1;
+}
+
+.stat-number {
+  font-size: 2rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #7877c6, #ff77c6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+
+.stat-icon.variation + .stat-content .stat-number {
+  background: linear-gradient(135deg, #48bb78, #38a169);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.stat-label {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* Carte principale */
+.premium-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.card-header {
+  padding: 2rem 2rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.card-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: white;
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+
+.card-title i {
+  color: #7877c6;
+  font-size: 1.8rem;
+}
+
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.table-count {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Tableau */
+.card-body {
+  padding: 0;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+.premium-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.premium-table thead {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.premium-table th {
+  padding: 1.5rem 1.5rem;
+  text-align: left;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.8rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.premium-table th span {
+  display: flex;
+  align-items: center;
+}
+
+/* Lignes du tableau */
+.history-row {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.history-row.current {
+  background: rgba(72, 187, 120, 0.05);
+}
+
+.history-row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, 
+    rgba(120, 119, 198, 0.1), 
+    transparent
+  );
+  transition: width 0.3s ease;
+}
+
+.history-row:hover::before {
+  width: 100%;
+}
+
+.history-row:hover {
+  background: rgba(255, 255, 255, 0.02);
+  transform: translateX(8px);
+}
+
+.history-row td {
+  padding: 1.5rem;
+  vertical-align: middle;
+}
+
+/* Colonnes spécifiques */
+.history-date .date-display {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.date-day {
+  font-weight: 700;
+  color: white;
+  font-size: 1.1rem;
+}
+
+.date-full {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.9rem;
+}
+
+.history-price .price-value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.price-amount {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: white;
+}
+
+.price-currency {
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 600;
+}
+
+.history-fuel .fuel-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.fuel-icon {
+  width: 40px;
+  height: 40px;
+  background: rgba(72, 187, 120, 0.2);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #48bb78;
+  font-size: 1.2rem;
+}
+
+.fuel-name {
+  color: white;
+  font-weight: 600;
+}
+
+.history-trend .trend-indicator {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  transition: all 0.3s ease;
+}
+
+.trend-indicator.positive {
+  background: rgba(72, 187, 120, 0.2);
+  color: #48bb78;
+  border: 1px solid rgba(72, 187, 120, 0.3);
+}
+
+.trend-indicator.negative {
+  background: rgba(220, 53, 69, 0.2);
+  color: #dc3545;
+  border: 1px solid rgba(220, 53, 69, 0.3);
+}
+
+/* État vide */
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+}
+
+.empty-content {
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.empty-icon {
+  width: 100px;
+  height: 100px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  color: rgba(255, 255, 255, 0.3);
+  margin: 0 auto 2rem;
+  border: 2px dashed rgba(255, 255, 255, 0.1);
+}
+
+.empty-title {
+  color: white;
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.empty-description {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 1.1rem;
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+
+/* Bouton premium */
+.btn-premium {
+  background: linear-gradient(135deg, #7877c6, #ff77c6, #77c6ff);
+  background-size: 200% auto;
+  color: white;
+  border: none;
+  border-radius: 14px;
+  padding: 1rem 2rem;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(120, 119, 198, 0.4);
+}
+
+.btn-premium::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, 
+    transparent,
+    rgba(255, 255, 255, 0.2),
+    transparent
+  );
+  transition: left 0.6s ease;
+}
+
+.btn-premium:hover::before {
+  left: 100%;
+}
+
+.btn-premium:hover {
+  transform: translateY(-3px);
+  box-shadow: 
+    0 15px 40px rgba(120, 119, 198, 0.6),
+    0 0 60px rgba(120, 119, 198, 0.3);
+  background-position: right center;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .price-card-body {
+    flex-direction: column;
+    gap: 1.5rem;
+    text-align: center;
+  }
+  
+  .price-amount {
+    font-size: 2.5rem;
+  }
+  
+  .stats-grid {
+    flex-direction: row;
+  }
+  
+  .stat-card {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .history-row td {
+    padding: 1rem;
+  }
+  
+  .fuel-info {
+    flex-direction: column;
+    gap: 0.5rem;
+    text-align: center;
+  }
+}
+</style>

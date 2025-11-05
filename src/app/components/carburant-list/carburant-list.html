@@ -1,0 +1,639 @@
+<!-- src/app/components/carburant-list/carburant-list.component.html -->
+<div class="carburants-container">
+  <!-- Header avec statistiques -->
+  <div class="page-header mb-5">
+    <div class="row align-items-center">
+      <div class="col">
+        <div class="page-pretitle">Gestion des produits</div>
+        <h1 class="page-title">
+          <i class="bi bi-droplet me-3"></i>
+          Types de Carburants
+        </h1>
+        <p class="page-subtitle">Gérez l'ensemble des carburants disponibles dans votre réseau</p>
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-premium btn-lg" (click)="nouveau()">
+          <i class="bi bi-plus-circle me-2"></i>
+          Nouveau Carburant
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cartes de statistiques -->
+  <div class="row mb-5">
+    <div class="col-xl-3 col-md-6">
+      <div class="stats-card">
+        <div class="stats-body">
+          <div class="row align-items-center">
+            <div class="col">
+              <h5 class="stats-title">Total Carburants</h5>
+              <span class="stats-number">{{ carburants.length }}</span>
+            </div>
+            <div class="col-auto">
+              <div class="stats-icon">
+                <i class="bi bi-droplet"></i>
+              </div>
+            </div>
+          </div>
+          <div class="stats-progress">
+            <div class="stats-bar" [style.width.%]="(carburants.length / 20) * 100"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+
+  <!-- Tableau principal -->
+  <div class="premium-card">
+    <div class="card-header">
+      <div class="row align-items-center">
+        <div class="col">
+          <h3 class="card-title">
+            <i class="bi bi-droplet me-2"></i>
+            Liste des Carburants
+          </h3>
+        </div>
+        <div class="col-auto">
+          <div class="table-actions">
+            <span class="table-count">{{ carburants.length }} carburant(s)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card-body">
+      <div class="table-container">
+        <table class="premium-table">
+          <thead>
+            <tr>
+              <th class="carburant-id">
+                <span>ID</span>
+              </th>
+              <th class="carburant-info">
+                <span>Carburant</span>
+              </th>
+              <th class="carburant-description">
+                <span>Description</span>
+              </th>
+              <th class="carburant-actions">
+                <span>Actions</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let carburant of carburants; let i = index" class="carburant-row" [attr.data-index]="i">
+              <td class="carburant-id">
+                <span class="carburant-badge">#{{ carburant.id }}</span>
+              </td>
+              <td class="carburant-info">
+                <div class="carburant-identity">
+                  <div class="carburant-avatar" [class.popular]="isPopular(carburant.nom)">
+                    <i class="bi bi-droplet"></i>
+                  </div>
+                  <div class="carburant-details">
+                    <h4 class="carburant-name">{{ carburant.nom }}</h4>
+                    <div class="carburant-tags">
+                      <span class="tag premium" *ngIf="isPremium(carburant.nom)">
+                        <i class="bi bi-star-fill"></i>
+                        Premium
+                      </span>
+                      <span class="tag standard" *ngIf="!isPremium(carburant.nom) && isPopular(carburant.nom)">
+                        <i class="bi bi-lightning-fill"></i>
+                        Populaire
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td class="carburant-description">
+                <p class="description-text">{{ carburant.description || 'Aucune description fournie' }}</p>
+              </td>
+              <td class="carburant-actions">
+                <div class="action-buttons">
+                  <button class="btn-action btn-edit" (click)="modifier(carburant)" title="Modifier le carburant">
+                    <i class="bi bi-pencil"></i>
+                    <span class="action-text">Modifier</span>
+                  </button>
+                  
+                  <button class="btn-action btn-delete" (click)="supprimer(carburant.id!)" title="Supprimer le carburant">
+                    <i class="bi bi-trash"></i>
+                    <span class="action-text">Supprimer</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- État vide -->
+  <div *ngIf="carburants.length === 0" class="empty-state">
+    <div class="empty-content">
+      <div class="empty-icon">
+        <i class="bi bi-droplet"></i>
+      </div>
+      <h3 class="empty-title">Aucun carburant trouvé</h3>
+      <p class="empty-description">
+        Commencez par ajouter les différents types de carburants disponibles dans votre réseau
+      </p>
+      <button class="btn btn-premium" (click)="nouveau()">
+        <i class="bi bi-plus-circle me-2"></i>
+        Ajouter un Carburant
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+/* Styles spécifiques aux carburants */
+.carburants-container {
+  padding: 2rem 0;
+}
+
+/* Cartes de statistiques */
+.stats-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  position: relative;
+}
+
+.stats-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, 
+    transparent,
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
+  transition: left 0.6s ease;
+}
+
+.stats-card:hover::before {
+  left: 100%;
+}
+
+.stats-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(72, 187, 120, 0.5);
+  box-shadow: 
+    0 20px 60px rgba(72, 187, 120, 0.3),
+    0 0 80px rgba(72, 187, 120, 0.2);
+}
+
+.stats-body {
+  padding: 2rem;
+}
+
+.stats-title {
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.stats-number {
+  font-size: 2.5rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #48bb78, #38a169);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  display: block;
+  line-height: 1;
+}
+
+.stats-icon {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #48bb78, #38a169);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: white;
+  box-shadow: 0 8px 32px rgba(72, 187, 120, 0.4);
+}
+
+.stats-icon.success {
+  background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+}
+
+.stats-progress {
+  margin-top: 1rem;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.stats-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #48bb78, #38a169);
+  border-radius: 2px;
+  transition: width 1.5s ease;
+}
+
+.stats-bar.success {
+  background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+}
+
+/* Carte principale */
+.premium-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.card-header {
+  padding: 2rem 2rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.card-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: white;
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+
+.card-title i {
+  color: #48bb78;
+  font-size: 1.8rem;
+}
+
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.table-count {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Tableau */
+.card-body {
+  padding: 0;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+.premium-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.premium-table thead {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.premium-table th {
+  padding: 1.5rem 1.5rem;
+  text-align: left;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.8rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.premium-table th span {
+  display: flex;
+  align-items: center;
+}
+
+/* Lignes du tableau */
+.carburant-row {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.carburant-row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, 
+    rgba(72, 187, 120, 0.1), 
+    transparent
+  );
+  transition: width 0.3s ease;
+}
+
+.carburant-row:hover::before {
+  width: 100%;
+}
+
+.carburant-row:hover {
+  background: rgba(255, 255, 255, 0.02);
+  transform: translateX(8px);
+}
+
+.carburant-row td {
+  padding: 1.5rem;
+  vertical-align: middle;
+}
+
+/* Colonne ID */
+.carburant-badge {
+  background: rgba(72, 187, 120, 0.2);
+  color: #48bb78;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border: 1px solid rgba(72, 187, 120, 0.3);
+}
+
+/* Colonne Carburant */
+.carburant-identity {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.carburant-avatar {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #48bb78, #38a169);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: white;
+  box-shadow: 0 8px 24px rgba(72, 187, 120, 0.4);
+  transition: all 0.3s ease;
+}
+
+.carburant-avatar.popular {
+  background: linear-gradient(135deg, #ffc107, #e6a700);
+  box-shadow: 0 8px 24px rgba(255, 193, 7, 0.4);
+}
+
+.carburant-identity:hover .carburant-avatar {
+  transform: scale(1.1) rotate(5deg);
+}
+
+.carburant-details h4 {
+  color: white;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+  font-size: 1.1rem;
+}
+
+.carburant-tags {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tag {
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid;
+}
+
+.tag.premium {
+  background: rgba(255, 193, 7, 0.2);
+  color: #ffc107;
+  border-color: rgba(255, 193, 7, 0.3);
+}
+
+.tag.standard {
+  background: rgba(72, 187, 120, 0.2);
+  color: #48bb78;
+  border-color: rgba(72, 187, 120, 0.3);
+}
+
+/* Colonne Description */
+.description-text {
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0;
+  line-height: 1.5;
+  max-width: 400px;
+}
+
+/* Boutons d'action */
+.action-buttons {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.btn-action {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-action::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.3s ease, height 0.3s ease;
+}
+
+.btn-action:hover::before {
+  width: 100px;
+  height: 100px;
+}
+
+.btn-action span {
+  position: relative;
+  z-index: 1;
+}
+
+.btn-action i {
+  position: relative;
+  z-index: 1;
+  font-size: 1rem;
+}
+
+.btn-edit {
+  background: rgba(255, 193, 7, 0.15);
+  color: #ffc107;
+  border: 1px solid rgba(255, 193, 7, 0.3);
+}
+
+.btn-edit:hover {
+  background: rgba(255, 193, 7, 0.25);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(255, 193, 7, 0.3);
+}
+
+.btn-delete {
+  background: rgba(220, 53, 69, 0.15);
+  color: #dc3545;
+  border: 1px solid rgba(220, 53, 69, 0.3);
+}
+
+.btn-delete:hover {
+  background: rgba(220, 53, 69, 0.25);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(220, 53, 69, 0.3);
+}
+
+/* État vide */
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+}
+
+.empty-content {
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.empty-icon {
+  width: 100px;
+  height: 100px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  color: rgba(255, 255, 255, 0.3);
+  margin: 0 auto 2rem;
+  border: 2px dashed rgba(255, 255, 255, 0.1);
+}
+
+.empty-title {
+  color: white;
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.empty-description {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 1.1rem;
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+
+/* Bouton premium */
+.btn-premium {
+  background: linear-gradient(135deg, #48bb78, #38a169, #2f855a);
+  background-size: 200% auto;
+  color: white;
+  border: none;
+  border-radius: 14px;
+  padding: 1rem 2rem;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(72, 187, 120, 0.4);
+  cursor: pointer;
+}
+
+.btn-premium::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, 
+    transparent,
+    rgba(255, 255, 255, 0.2),
+    transparent
+  );
+  transition: left 0.6s ease;
+}
+
+.btn-premium:hover::before {
+  left: 100%;
+}
+
+.btn-premium:hover {
+  transform: translateY(-3px);
+  box-shadow: 
+    0 15px 40px rgba(72, 187, 120, 0.6),
+    0 0 60px rgba(72, 187, 120, 0.3);
+  background-position: right center;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .action-buttons {
+    flex-direction: column;
+  }
+  
+  .carburant-identity {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .stats-card {
+    margin-bottom: 1rem;
+  }
+  
+  .action-text {
+    display: none;
+  }
+  
+  .btn-action {
+    padding: 0.75rem;
+  }
+}
+</style>
